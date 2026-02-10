@@ -1,0 +1,66 @@
+services:
+
+  nginx:
+    build: ./nginx
+    image: nginx
+    container_name: nginx
+    restart: always
+    ports: 
+      - "443:443"
+    networks:
+      - inception_net
+    depends_on:
+      - wordpress
+    volumes:
+      - wordpress:/var/www/wordpress/
+
+  mariadb:
+    build: ./mariadb
+    restart: always
+    image: mariadb
+    container_name: mariadb
+    env_file:
+      .env
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql #ca veut dire que ce dossier sauras stoque dans le volume
+    networks:
+      - inception_net
+
+  wordpress:
+    build: ./wordpress
+    restart: always
+    image: wordpress
+    container_name: wordpress
+    env_file:
+      .env
+    networks:
+      - inception_net
+    ports:
+      - "9000:9000" 
+    volumes:
+      - wordpress:/var/www/wordpress/
+    depends_on:
+      - mariadb
+
+networks:
+  inception_net:
+    driver: bridge
+
+volumes:
+  db_data:
+    name: db_data
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/$USER/data/mariadb
+      o: bind
+  wordpress:
+    name: wordpress
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/$USER/data/wordpress
+      o: bind
+
